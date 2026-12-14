@@ -16,18 +16,27 @@ public class Main {
         String username = args[0];
         String password = args[1];
 
-        // The SQL we want to run
-        String query = "SELECT ProductName FROM products";
+        // Select the four columns we want to display
+        String query = "SELECT ProductID, ProductName, UnitPrice, UnitsInStock FROM products";
 
         // try-with-resources closes the connection, statement and results automatically
         try (Connection connection = DriverManager.getConnection(url, username, password);
              PreparedStatement statement = connection.prepareStatement(query);
              ResultSet results = statement.executeQuery()) {
 
-            // Move through the results one row at a time
+            // Table header
+            System.out.printf("%-4s %-40s %8s %6s%n", "Id", "Name", "Price", "Stock");
+            System.out.println("---- ---------------------------------------- -------- ------");
+
+            // One formatted line per product
             while (results.next()) {
+                int productId = results.getInt("ProductID");
                 String productName = results.getString("ProductName");
-                System.out.println(productName);
+                double unitPrice = results.getDouble("UnitPrice");
+                int unitsInStock = results.getInt("UnitsInStock");
+
+                System.out.printf("%-4d %-40s %8.2f %6d%n",
+                        productId, productName, unitPrice, unitsInStock);
             }
 
         } catch (SQLException e) {
